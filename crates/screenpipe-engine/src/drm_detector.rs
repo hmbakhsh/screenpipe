@@ -132,6 +132,7 @@ const DRM_DOMAINS: &[&str] = &[
     "peacocktv.com",
     "paramountplus.com",
     "play.max.com",
+    "hbomax.com",
     "crunchyroll.com",
     "dazn.com",
 ];
@@ -229,6 +230,7 @@ const BROWSER_APPS: &[&str] = &[
     "zen browser",
     "orion",
     "comet",
+    "helium",
 ];
 
 #[cfg(target_os = "macos")]
@@ -774,6 +776,7 @@ mod tests {
         assert!(is_drm_url("https://peacocktv.com/watch"));
         assert!(is_drm_url("https://paramountplus.com/shows"));
         assert!(is_drm_url("https://play.max.com/movie/abc"));
+        assert!(is_drm_url("https://play.hbomax.com/video/watch/abc"));
         assert!(is_drm_url("https://crunchyroll.com/watch"));
         assert!(is_drm_url("http://netflix.com/watch/12345"));
         assert!(is_drm_url(
@@ -798,6 +801,7 @@ mod tests {
         // subdomain anchor — must not match lookalike domains
         assert!(!is_drm_url("https://netflix.com.evil.com/phish"));
         assert!(!is_drm_url("https://notdisneyplus.com/page"));
+        assert!(!is_drm_url("https://nothbomax.com/page"));
     }
 
     #[test]
@@ -846,6 +850,15 @@ mod tests {
         let result = check_and_update_drm_state(true, Some("Finder"), None);
         assert!(!result);
         assert!(!drm_content_paused());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn test_is_browser_helium() {
+        // Helium is Chromium-based; without it here, poll_drm_clear never
+        // reads its URL and clears the pause while Netflix is still playing.
+        assert!(is_browser("Helium"));
+        assert!(!is_browser("Finder"));
     }
 
     // ── pre_capture_drm_check unit tests ──────────────────────────────
